@@ -1,4 +1,4 @@
-"""Published LoCoMo numbers we compare against, keyed the way this harness labels question types.
+"""Published LoCoMo and LongMemEval numbers we compare against, keyed the way this harness labels question types.
 
 LoCoMo: the Mem0 paper (arXiv 2504.19413, Table 1) and the Cognis paper (arXiv 2604.19771, Table 4) print
 category id 1 as "Single-Hop", id 3 as "Multi-Hop" and id 4 as "Open-Domain". The dataset ids, this harness
@@ -38,4 +38,29 @@ LOCOMO = {  # name -> meta + by[type] = (F1, B1, J); None where the source print
     "Mem0 2026 platform": {"source": "mem0ai/memory-benchmarks README (self-report; J averaged over top-10..200; its code labels ids the harness way)",
                            "answer_model": "unstated (gpt-5 by code default)", "judge": "mem0 2026 lenient", "context": "memories",
                            "by": {"Single-hop": (None, None, 91.2), "Multi-hop": (None, None, 91.3), "Open-domain": (None, None, 72.7), "Temporal": (None, None, 92.0)}},
+}
+
+# LongMemEval (S variant, 500 questions): accuracy per question type as each paper prints it, and the overall.
+# Column names are the harness's short labels: SS-User, SS-Assistant, SS-Pref (single-session user / assistant /
+# preference), KU (knowledge update), Temporal, Multi (multi-session).
+LME_TYPES = ["SS-User", "SS-Assistant", "SS-Pref", "KU", "Temporal", "Multi"]
+LME_N = {"SS-User": 70, "SS-Assistant": 56, "SS-Pref": 30, "KU": 78, "Temporal": 133, "Multi": 133}
+COGNIS = "Cognis paper, arXiv 2604.19771"
+LME = {  # name -> meta + by[type] = accuracy, overall
+    "Zep / Graphiti": {"source": "Zep paper, arXiv 2501.13956 (gpt-4o, original dataset); reprinted in Cognis Table 9", "answer_model": "gpt-4o",
+                       "judge": "official (gpt-4o)", "context": "memories (graph)",
+                       "by": dict(zip(LME_TYPES, [92.9, 80.4, 56.7, 83.3, 62.4, 57.9])), "overall": 71.2},
+    "SuperMemory": {"source": COGNIS + " Table 9 (self-report; configuration not on the vendor's current page)", "answer_model": "gpt-4o",
+                    "judge": "official", "context": "memories", "by": dict(zip(LME_TYPES, [97.1, 96.4, 70.0, 88.5, 76.7, 71.4])), "overall": 81.6},
+    "Lyzr Cognis · GPT-4.1 (Table 10)": {"source": COGNIS + " Table 10, GPT-4.1 row", "answer_model": "gpt-4.1", "judge": "official (gpt-4.1)",
+                                         "context": "memories + raw-message index", "by": dict(zip(LME_TYPES, [100.0, 87.5, 93.3, 93.6, 82.7, 79.7])), "overall": 87.2},
+    "Lyzr Cognis · GPT-4.1 (Table 8)": {"source": COGNIS + " Table 8, main results (not reconciled with Table 10)", "answer_model": "gpt-4.1",
+                                        "judge": "official (gpt-4.1)", "context": "memories + raw-message index",
+                                        "by": dict(zip(LME_TYPES, [100.0, 87.5, 93.3, 92.3, 84.2, 86.5])), "overall": 89.2},
+    "Lyzr Cognis · best (Claude Opus 4.6)": {"source": COGNIS + " Table 10, best answer model", "answer_model": "Claude Opus 4.6", "judge": "official (gpt-4.1)",
+                                             "context": "memories + raw-message index", "by": dict(zip(LME_TYPES, [100.0, 92.9, 93.3, 96.2, 92.5, 87.2])), "overall": 92.4},
+    "Mem0 2026 · top-50": {"source": "mem0ai/memory-benchmarks README (self-report, cleaned dataset)", "answer_model": "unstated (gpt-5 by code default)",
+                           "judge": "mem0 2026 unified", "context": "50 memories", "by": dict(zip(LME_TYPES, [98.6, 98.2, 93.3, 93.6, 94.0, 93.2])), "overall": 94.8},
+    "Mem0 2026 · top-200": {"source": "mem0ai/memory-benchmarks README (self-report, cleaned dataset)", "answer_model": "unstated (gpt-5 by code default)",
+                            "judge": "mem0 2026 unified", "context": "200 memories", "by": dict(zip(LME_TYPES, [98.6, 98.2, 96.7, 93.6, 97.0, 88.0])), "overall": 94.4},
 }

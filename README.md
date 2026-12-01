@@ -1,6 +1,6 @@
 # meko-benchmarks
 
-Open, reproducible benchmarks for [Meko](https://github.com/yugabyte) context and memory retrieval. Today: **LoCoMo** and **text-to-SQL**.
+Open, reproducible benchmarks for [Meko](https://github.com/yugabyte) context and memory retrieval. Today: **LoCoMo**, **LongMemEval** and **text-to-SQL**.
 Licensed under Apache 2.0.
 
 The harness replays the ten LoCoMo conversations into a Meko deployment, retrieves context for all 1,986 questions
@@ -52,6 +52,35 @@ The published numbers need a self-hosted Meko stack with specific server setting
 [docs/replication.md](docs/replication.md) lists all of them with exact values, the scores to expect, and a check
 after each step. Record yours alongside any result you publish.
 
+## LongMemEval
+
+500 questions, each with its own haystack of about 45 dated chat sessions (the S variant, 124,342 user+assistant
+pairs in all). The harness replays each haystack into its own Meko datapack, retrieves 25 memories plus verbatim
+turns per question, has an LLM answer from that context, and judges the answer with the paper's own per-type
+yes/no templates, so the accuracy is comparable with published systems.
+
+Results: [docs/longmemeval-results.md](docs/longmemeval-results.md). Method: [docs/longmemeval.md](docs/longmemeval.md).
+The stack settings and the scores to expect: [docs/replication-longmemeval.md](docs/replication-longmemeval.md).
+
+```bash
+datasets/longmemeval/fetch.sh                     # MIT-licensed, 277 MB, so it is downloaded, not bundled
+cd benchmarks/longmemeval
+./run_all.py --run trial --per-type 5             # 30 questions first
+./run_all.py --run my-run                         # all 500: about a day of ingest (one extraction call per pair, on the server)
+```
+
+Phase by phase:
+
+```bash
+./ingest.py   --run r1 --variant s                                        # phase 1
+../locomo/embed_turns.py --state ../../runs/longmemeval/r1/state.json     # self-hosted stacks whose database has no embedding worker
+./retrieve.py --run r1 --ks 10,25,50 --conversation-hit-distance 2.0      # phase 2
+./answer.py   --run r1 --judge official --judge-model gpt-4.1-2025-04-14  # phase 3
+./report.py   --run r1 && ./compare.py --run r1 --k 25
+```
+
+[AGENTS.md](AGENTS.md#longmemeval) has the stages, their gates, and what to report.
+
 ## Text-to-SQL
 
 How much an agent that writes SQL against YugabyteDB gains from context about the database, and how best to
@@ -82,9 +111,11 @@ first (two LiveSQLBench files can't be downloaded by a script).
 
 ```
 benchmarks/locomo/   the phases (ingest, embed_turns, retrieve, answer, report, compare) and the scorer
+benchmarks/longmemeval/  the phases (ingest, retrieve, answer, report, compare), run_all.py and its gates
 benchmarks/text-to-sql/  the runner, tool servers, scorer, report, and build/ (data preparation)
 common/              Meko client, auth, context rendering, published comparison numbers
 datasets/locomo/     fetch script (data not bundled)
+datasets/longmemeval/  fetch script (data not bundled)
 datasets/text-to-sql/  fetch script (BIRD data not bundled) and the bundled novel database
 docs/                pipeline docs, results, per-run reports
 ```
@@ -92,5 +123,5 @@ docs/                pipeline docs, results, per-run reports
 ## Licensing
 
 Code: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). The LoCoMo dataset is CC BY-NC 4.0 and is not part of this
-repository. BIRD Mini-Dev and LiveSQLBench are CC BY-SA 4.0 and are not part of this repository either. The
+repository. The LongMemEval dataset is MIT-licensed and is downloaded rather than bundled because of its size. BIRD Mini-Dev and LiveSQLBench are CC BY-SA 4.0 and are not part of this repository either. The
 text-to-SQL novel database is part of it, under Apache 2.0. Competitor figures in `common/published.py` are quoted from their papers or self-reports, with sources.

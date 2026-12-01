@@ -1,0 +1,17 @@
+{
+ "started": "2026-10-01 11:48",
+ "variant": "s",
+ "sample": "five types \u00b7 SS-Assistant left out by decision",
+ "ks": "10,25,50",
+ "context": "memories+turns",
+ "answer_model": "gpt-5.6-terra",
+ "judge": "official",
+ "judge_model": "gpt-4.1",
+ "scope": "five types \u00b7 SS-Assistant left out by decision",
+ "merged_from": [
+  "s-ssu-ssp",
+  "s-ku",
+  "s-tm2"
+ ],
+ "label": "full-lme-merged"
+}

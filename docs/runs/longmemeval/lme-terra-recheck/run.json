@@ -1,0 +1,13 @@
+{
+ "started": "2026-10-16 09:10",
+ "variant": "s",
+ "ks": "25",
+ "context": "memories+turns",
+ "answer_model": "gpt-5.6-terra",
+ "judge": "official",
+ "judge_model": "gpt-4.1",
+ "prompt": "default (fix 1 adopted)",
+ "scope": "five types, 444 questions, the lme-five-types datapacks (extraction gpt-5.6-terra)",
+ "note": "recheck: fresh retrieval at k=25 and answers with the adopted prompt, every model gpt-5.6-terra except the judge",
+ "label": "lme-terra-recheck"
+}
