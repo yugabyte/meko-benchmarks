@@ -157,6 +157,7 @@ the target band. Give the user:
 
 - `accuracy_five_types` and the per-type accuracies, and `accuracy_all` for the whole run;
 - `accuracy_ss_assistant` on its own line, with the ingest shape next to it (see below);
+- `recall_at_k_all` (the share of questions whose every evidence session is among the 25 memories) and its per-type values;
 - the run date, the Meko URL (not any credential), `conversation_gate` and `index_probes_missing`;
 - whether the five-type number is inside the target band, and the number as measured either way.
 

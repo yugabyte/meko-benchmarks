@@ -7,9 +7,10 @@
   ./report.py --run <run_id>
 
 Table 1: judge accuracy per question type and overall, per k; abstention questions on
-their own line too. Table 2: session-level retrieval of the memories (Hit@k, R@k, MRR,
-NDCG against answer_session_ids, the official recall definition), plus whether an
-evidence turn reached the context through the conversation tier, and gold-in-context.
+their own line too. Table 2: session-level retrieval of the memories (Hit@k, R@k, Full@k, MRR,
+NDCG against answer_session_ids; R@k is the official recall definition, Full@k the all-or-nothing
+one), plus whether an evidence turn reached the context through the conversation tier, and
+gold-in-context.
 """
 
 import argparse
@@ -58,7 +59,8 @@ def ranked_sessions(row):
 
 
 def retrieval(row):
-    """Session-level Hit, Recall, MRR, NDCG for one row; None for abstention (no evidence)."""
+    """Session-level Hit, Recall (share of evidence sessions retrieved), Full (every evidence session retrieved),
+    MRR and NDCG for one row; None for abstention (no evidence)."""
     rel = set(row.get("evidence_sessions") or [])
     if row.get("abstention") or not rel:
         return None
@@ -68,6 +70,7 @@ def retrieval(row):
     dcg = sum(h / math.log2(i + 2) for i, h in enumerate(hits))
     idcg = sum(1 / math.log2(i + 2) for i in range(min(len(rel), max(len(ranked), 1))))
     return {"hit": 1.0 if first is not None else 0.0, "recall": sum(hits) / len(rel),
+            "full": 1.0 if rel <= set(ranked) else 0.0,   # every evidence session among the k memories (Loom's Recall@k)
             "mrr": 1 / (first + 1) if first is not None else 0.0, "ndcg": dcg / idcg if idcg else 0.0}
 
 
@@ -127,11 +130,11 @@ def build(run):
         groups = [(t, [r for r in rr if r["type"] == t]) for t in types] + [("all", rr)]
         for name, sub in groups:
             rs = [retrieval(r) for r in sub]
-            cell = {m: mean([x[m] for x in rs if x]) for m in ("hit", "recall", "mrr", "ndcg")}
+            cell = {m: mean([x[m] for x in rs if x]) for m in ("hit", "recall", "full", "mrr", "ndcg")}
             cell["turn_in_context"] = mean([turn_in_context(r) for r in sub])
             cell["gold_in_context"] = mean([gold_in_context(r) for r in sub])
             label = SHORT.get(name, "All")
-            rows_b.append([str(k), label, str(len({r["qid"] for r in sub}))] + [num(cell[m]) for m in ("hit", "recall", "mrr", "ndcg")]
+            rows_b.append([str(k), label, str(len({r["qid"] for r in sub}))] + [num(cell[m]) for m in ("hit", "recall", "full", "mrr", "ndcg")]
                           + [pct(cell["turn_in_context"]), pct(cell["gold_in_context"])])
             summary["by_k"][str(k)]["retrieval"][label] = cell
         rows_b.append(RULE)
@@ -140,12 +143,13 @@ def build(run):
     table_a = Table("Judge accuracy (%) by question type, per retrieval depth",
                     ["k"] + [SHORT[t] for t in types] + ["All", "Abstention", "Non-abst."], rows_a)
     table_b = Table("Retrieval: session-level scores of the memories, and what reached the context",
-                    ["k", "type", "n", "Hit@k", "R@k", "MRR", "NDCG", "turn in ctx %", "gold in ctx %"], rows_b)
+                    ["k", "type", "n", "Hit@k", "R@k", "Full@k", "MRR", "NDCG", "turn in ctx %", "gold in ctx %"], rows_b)
     legend = Table("How to read", ["column", "meaning"], [
         ["accuracy", "share of answers the judge marked correct (official LongMemEval judge unless answer.json says otherwise)"],
         ["Abstention", "the _abs questions alone; they also count inside their type"],
         ["Hit@k · R@k · MRR · NDCG", "the k memories mapped to their sessions, scored against the question's evidence sessions"],
         ["", "(abstention excluded; on the oracle variant every session is evidence, so these read 1.00)"],
+        ["Full@k", "share of questions whose every evidence session is among the k memories (the all-or-nothing recall Loom reports as Recall@k)"],
         ["turn in ctx %", "a has_answer turn reached the model verbatim through the conversation tier"],
         ["gold in ctx %", "share of the gold answer's words present anywhere in the context"],
     ])

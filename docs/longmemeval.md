@@ -59,7 +59,8 @@ All prompts are verbatim in `benchmarks/longmemeval/prompts.py`; `answer.json` r
 | score | what it is |
 |---|---|
 | accuracy | share of answers the judge marked correct, per type and overall; abstention questions shown alone too |
-| Hit@k · R@k · MRR · NDCG | the k memories mapped to their sessions, scored against `answer_session_ids` (the official retrieval definition); abstention excluded. On oracle every session is evidence, so these read 1.00; they mean something on S |
+| Hit@k · R@k · MRR · NDCG | the k memories mapped to their sessions, scored against `answer_session_ids` (R@k is the official retrieval definition: the share of evidence sessions retrieved); abstention excluded. On oracle every session is evidence, so these read 1.00; they mean something on S |
+| Full@k | share of questions whose every evidence session is among the k memories: the all-or-nothing recall that Loom's benchmark reports as Recall@k. `result.json` carries it as `recall_at_k` |
 | turn in ctx | a `has_answer` turn reached the model verbatim through the conversation tier |
 | gold in ctx | share of the gold answer's words present anywhere in the context |
 

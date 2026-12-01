@@ -32,7 +32,8 @@ Stages and their gates (a stage that fails stops the run, and says why):
                   reaching nearly every question when the gate override is on
   answer          answer with gpt-5.6-terra, judge with the paper's per-type templates on gpt-4.1-2025-04-14.
                   This is the paid stage
-  report          report.md, the comparison table, and result.json (five-type accuracy against the target)
+  report          report.md, the comparison table, and result.json (five-type accuracy against the target, and
+                  recall@k: the share of questions whose every evidence session is among the k memories)
 """
 
 import argparse
@@ -275,10 +276,13 @@ def stage_report(p):
     five = [r for r in rows if SHORT[r["type"]] in FIVE]
     full_five = state.get("variant") == "s" and all(len(by.get(t, [])) == LME_N[t] for t in FIVE)
     within = bool(full_five and p.gate_override and abs(acc(five) - TARGET_ACC) <= TARGET_BAND)
+    retrieval = (p.json("report.json").get("by_k", {}).get(str(K), {}).get("retrieval", {}))
+    recall = {t: (None if c.get("full") is None else round(100 * c["full"], 1)) for t, c in retrieval.items()}
     result = {"run": p.run, "finished": time.strftime("%Y-%m-%d %H:%M"), "variant": state.get("variant"),
               "roles": state.get("roles", "packed"), "questions": n_q, "k": K,
               "accuracy_all": acc(rows), "accuracy_five_types": acc(five), "accuracy_ss_assistant": per.get("SS-Assistant"),
               "per_type": per, "abstention_accuracy": acc([r for r in rows if r.get("abstention")]),
+              "recall_at_k_all": recall.get("All"), "recall_at_k_per_type": {t: v for t, v in recall.items() if t != "All"},
               "target": f"{TARGET_ACC} +/- {TARGET_BAND} over the five types, 444 questions, S variant, k={K} (docs/replication-longmemeval.md)",
               "target_applies": full_five, "within_target_band": within,
               "conversation_gate": "2.0 (benchmark)" if p.gate_override else "server default 0.35 (override not available)",
