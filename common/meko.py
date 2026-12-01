@@ -250,11 +250,13 @@ class Meko:
                     raise
                 await asyncio.sleep(20)  # a timed-out create may leave an orphan trace; harmless
 
-    async def add_turn(self, datapack_id, conversation_id, text, session_iso, seed, **meta):
-        """One speaker turn, always as `input`: only `input` reaches memory
-        extraction, so speaker_b must never sit in `output`."""
+    async def add_turn(self, datapack_id, conversation_id, text, session_iso, seed, output="", **meta):
+        """One turn: `text` as `input` and `output` (empty by default) as the assistant reply.
+        On a stock memory server only `input` reaches memory extraction, so LoCoMo sends every
+        speaker turn as `input`, and the LongMemEval ingest packs both speakers into `input`
+        unless --split-roles asks for the product shape (user as input, assistant as output)."""
         args = dict(conversation_id=conversation_id, datapack_id=datapack_id, agent_id=self.agent_id,
-                    input=text, output="", seed=seed,
+                    input=text, output=output, seed=seed,
                     metadata=json.dumps({"session_date": session_iso, **meta}))
         # `not_found` means the ownership read did not see the conversation's Langfuse
         # trace. Usually that is ingestion lag and a moment's wait fixes it; when the

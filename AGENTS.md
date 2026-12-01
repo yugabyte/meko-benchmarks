@@ -1,8 +1,9 @@
 # Running the benchmarks (instructions for agents)
 
-This repository has two benchmarks. Follow the part for the one you are asked to run:
+This repository has three benchmarks. Follow the part for the one you are asked to run:
 
 - [LoCoMo](#locomo): long-conversation memory, scored with an LLM judge
+- [LongMemEval](#longmemeval): long-term chat memory over dated sessions, scored with the paper's per-type judge
 - [Text-to-SQL](#text-to-sql): how much context about a database helps an agent write SQL against YugabyteDB
 
 ## LoCoMo
@@ -102,6 +103,93 @@ when you report it. Do not work around it by editing the server or the harness.
 `wait_index.py`, `retrieve.py`, `answer.py`, `report.py`, `compare.py`. Each has `--help`. Start with the
 log and `pipeline.json` before running one by hand. `docs/locomo.md` describes the pipeline and scoring;
 `docs/replication.md` describes the self-hosted stack the published numbers came from.
+
+## LongMemEval
+
+You are asked to run the LongMemEval benchmark against a Meko deployment and report what it scores. The whole
+pipeline is one command, `benchmarks/longmemeval/run_all.py`. It stops at the first check that fails and says why.
+The rules of the LoCoMo part apply here as written (never read `.env` or `common/.token`; report the number as
+measured; delete only what you created; a new `--run` name for every run). This part lists what is different.
+
+### Before you start
+
+1. `uv` is installed, and `.env` exists with the same keys as for LoCoMo.
+2. The dataset is fetched: `datasets/longmemeval/fetch.sh` (a 277 MB download; it checks the files' checksums).
+3. The account can create 500 datapacks. A free-tier Meko account can create 10 in its lifetime; if you do not
+   know the account's tier, ask the user before starting the full run.
+
+### Run it
+
+```bash
+cd benchmarks/longmemeval
+./run_all.py --run trial --per-type 5                                       # 30 questions, its own run id
+nohup ./run_all.py --run <name> > ../../runs/longmemeval/<name>.log 2>&1 &  # all 500
+```
+
+Tell the user what the full run costs before you start it. The ingest sends 124,342 user+assistant pairs, one
+memory-extraction call each on the server; on the stack behind the published numbers that took near forty
+hours, and the server sets the pace, not the harness. Retrieval takes hours on a server whose memory search is
+slow. Answering and judging take minutes and cost about 5 million OpenAI input tokens; say so before the
+answer stage if the user has not already agreed to it. Use `caffeinate -i` in front of `./run_all.py` on macOS.
+
+The run is resumable: run the same command again and finished stages are skipped, the ingest continues from
+the last pair it saved. Do not start it twice at once. Keep the ingest at 4 workers (`run_all.py` does).
+
+### The stages and what to do when one fails
+
+| Stage | What it does | If it fails |
+|---|---|---|
+| `preflight` | `.env` keys exist, the dataset is present, OpenAI models available, Meko reachable, no leftover datapacks named `lme-<run>-*`, and whether the server accepts the benchmark's conversation gate | Fix what it names. A missing key: ask the user. Leftover datapacks: use a new `--run` name. A gate probe that could not be determined: rerun preflight. |
+| `ingest` | One datapack per question, one Meko conversation per haystack session, one message per user+assistant pair, backdated to the session's date. Reruns itself after crashes | If it ends without finishing after 30 attempts, read the log and `state.json`; a persistent server error is for the user to take to the Meko team. |
+| `verify-ingest` | Every question done with every pair sent and memories extracted; the server holds the dataset's pair count in each question's last session | A question with zero memories means extraction is not running on the server. A count that differs means a pair was written twice or lost. Do not continue: the result would not be valid. |
+| `index` | With `MEKO_DB_URL` set, embeds the stored turns; otherwise waits until the server has embedded them (it embeds in the background after ingest) | If the wait times out, rerun `./run_all.py --run <name> --from index` later. Never skip it: searching early gives a partial index and a lower score. |
+| `retrieve` | k=25 memories and verbatim conversation turns for every question | A failed search: rerun; it skips finished rows. |
+| `verify-retrieve` | No failed searches, one row per question, 25 memories per question, and, when the gate override is on, conversation turns for all but at most 1% of questions | Fewer memories means the server's relevance floor is dropping hits. No turns means the conversation gate was not applied or the index is incomplete: rerun from `index`. |
+| `answer` | Answers with `gpt-5.6-terra` and judges with the paper's per-type templates on `gpt-4.1-2025-04-14` | Rerun; it resumes. A model not available to the key is caught in `preflight`. |
+| `report` | `report.md`, the comparison table, and `result.json` | Read the message; it names the missing piece. |
+
+### What to report
+
+`runs/longmemeval/<name>/result.json` has the accuracy over the five types other than single-session-assistant
+(`accuracy_five_types`), the accuracy over every question in the run (`accuracy_all`), each type, the abstention
+questions alone, the ingest shape (`roles`), the conversation gate used, and whether the five-type number is inside
+the target band. Give the user:
+
+- `accuracy_five_types` and the per-type accuracies, and `accuracy_all` for the whole run;
+- `accuracy_ss_assistant` on its own line, with the ingest shape next to it (see below);
+- `recall_at_k_all` (the share of questions whose every evidence session is among the 25 memories) and its per-type values;
+- the run date, the Meko URL (not any credential), `conversation_gate` and `index_probes_missing`;
+- whether the five-type number is inside the target band, and the number as measured either way.
+
+The target is 88.3 ± 3.0 over the five types at k=25 on the full S run (`docs/replication-longmemeval.md`). It was
+measured on a self-hosted stack with specific server settings and an extraction model of `gpt-5.6-terra`. A cloud
+run can land outside it for reasons the harness cannot control, and that is a measured result, not a failure of
+the run. The target does not apply to a sample (`--per-type`, `--sample`, `--questions`) or to the oracle variant;
+`result.json` says so.
+
+### Single-session-assistant
+
+Fifty-six questions ask what the assistant said. A stock memory server extracts memories from the user turn only,
+so by default the harness packs both speakers of a pair into the user turn (`roles: packed` in `state.json`), and
+the single-session-assistant number then measures the harness as much as the product: report it, flagged as
+such. On a server that extracts from the assistant turn (meko-mcp-server PR 472 or later), run with
+`--split-roles` (the product shape: user turn as input, assistant reply as output); that number applies to Meko as
+deployed, and read 96.4 on the published stack. Never pool single-session-assistant into the five-type number, and
+never change the ingest shape of a run that has started: `state.json` fixes it.
+
+### Why two runs can differ
+
+As for LoCoMo: `gpt-5.6-terra` has no dated snapshot, extraction is not deterministic, the server's relevance
+floor is its own, and background embedding finishes at its own pace. The types are small: one answer is 3.3
+points on single-session-preference. Treat differences of about three points pooled as ordinary variation.
+
+### What the stages call (for debugging)
+
+`run_all.py` calls the single-purpose scripts in `benchmarks/longmemeval/`: `preflight.py`, `ingest.py`,
+`wait_index.py` (or `../locomo/embed_turns.py`), `retrieve.py`, `answer.py`, `report.py`, `compare.py`. Each has
+`--help`. `status.py --run <name> --watch 30` shows the phase bars, the per-type table and the questions in flight.
+`docs/longmemeval.md` describes the pipeline and scoring; `docs/replication-longmemeval.md` the stack behind the
+published numbers.
 
 ## Text-to-SQL
 

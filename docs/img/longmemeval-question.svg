@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" role="img" aria-label="one LongMemEval question through Meko">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9z" fill="#1a1a1a"/></marker></defs>
+<rect width="760" height="470" fill="white"/>
+<rect x="40" y="30" width="680" height="50" rx="6" fill="#e9e9e9" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="380.0" y="48.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">one question</text>
+<text x="380.0" y="67.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">gold answer · question date · 40 to 50 dated sessions</text>
+<rect x="40" y="110" width="680" height="50" rx="6" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="380.0" y="128.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">one datapack per question</text>
+<text x="380.0" y="147.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">lme-&lt;run_id&gt;-&lt;qid&gt; · every search is scoped to it</text>
+<rect x="40" y="190" width="680" height="50" rx="6" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="380.0" y="208.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">replay the haystack as chat</text>
+<text x="380.0" y="227.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">a conversation per session · a message per user+assistant pair · backdated</text>
+<rect x="40" y="270" width="320" height="50" rx="6" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="200.0" y="288.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">memories</text>
+<text x="200.0" y="307.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">extracted from each pair, dated</text>
+<rect x="400" y="270" width="320" height="50" rx="6" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="560.0" y="288.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">verbatim turns</text>
+<text x="560.0" y="307.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">vectors filled by embed_turns</text>
+<rect x="40" y="350" width="320" height="50" rx="6" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="200.0" y="368.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">memory_search</text>
+<text x="200.0" y="387.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">k = 10, 25, 50</text>
+<rect x="400" y="350" width="320" height="50" rx="6" fill="#f6f6f6" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="560.0" y="368.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">context_search</text>
+<text x="560.0" y="387.0" text-anchor="middle" font-size="11.5" font-weight="400" fill="#555555">once · matched sessions</text>
+<rect x="40" y="430" width="680" height="30" rx="6" fill="#e9e9e9" stroke="#1a1a1a" stroke-width="1.2"/>
+<text x="380.0" y="450.0" text-anchor="middle" font-size="13" font-weight="500" fill="#1a1a1a">answer model reads both, then the official per-type judge says yes or no</text>
+<path d="M380 80 L380 110" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M380 160 L380 190" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M200 240 L200 270" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M560 240 L560 270" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M200 320 L200 350" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M560 320 L560 350" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M200 400 L200 430" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M560 400 L560 430" fill="none" stroke="#1a1a1a" stroke-width="1.2" marker-end="url(#a)"/>
+</svg>

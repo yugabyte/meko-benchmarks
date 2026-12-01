@@ -17,3 +17,14 @@ https://github.com/bird-bench/mini_dev, CC BY-SA 4.0) and LiveSQLBench-Large
 repository: fetch them with datasets/text-to-sql/fetch.sh. LiveSQLBench's answer SQL is available
 only from the BIRD team on request and must not be redistributed. The novel database in
 datasets/text-to-sql/novel was written for this repository and is licensed with it.
+
+The judge prompts in benchmarks/longmemeval/prompts.py reproduce, verbatim, the per-type evaluation
+templates of the LongMemEval authors' harness (Wu et al., https://github.com/xiaowu0162/LongMemEval,
+MIT License), the LongMemEval judge of the Mem0 project's memory-benchmarks
+(https://github.com/mem0ai/memory-benchmarks, Apache License 2.0) and the grader printed in the
+Lyzr Cognis paper (arXiv 2604.19771, Appendix A.1), so that scores are comparable with the published
+numbers.
+
+The LongMemEval dataset (cleaned release, https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned,
+MIT License) is not distributed with this repository because of its size; fetch it with
+datasets/longmemeval/fetch.sh.

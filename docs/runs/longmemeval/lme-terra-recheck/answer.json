@@ -1,0 +1,22 @@
+{
+ "finished": "2026-10-17 23:24",
+ "answer_model": "gpt-5.6-terra",
+ "temperature": null,
+ "prompt": "default",
+ "judge": "official",
+ "judge_model": "gpt-4.1",
+ "prompts": {
+  "answer": {
+   "name": "default LongMemEval answer prompt (ANSWER_PROMPT)",
+   "file": "prompts.py",
+   "sha": "c95ca3f2"
+  },
+  "judge": {
+   "name": "official LongMemEval judge, one template per question type (OFFICIAL_JUDGE)",
+   "file": "prompts.py",
+   "sha": "e199e9c1"
+  }
+ },
+ "prompt_overrides": [],
+ "rows": 444
+}

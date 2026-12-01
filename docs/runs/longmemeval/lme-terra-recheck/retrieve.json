@@ -1,0 +1,14 @@
+{
+ "finished": "2026-10-17 23:22",
+ "mcp_url": "http://127.0.0.1:8101/mcp",
+ "agent_id": "meko",
+ "trace": "0d4f7feb097e49efae3c0656824e2cb5",
+ "trace_per_question": true,
+ "ks": [
+  25
+ ],
+ "conversation_tier": true,
+ "questions": 444,
+ "rows": 444,
+ "failed": 0
+}
